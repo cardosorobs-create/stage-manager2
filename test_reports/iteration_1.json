@@ -1,0 +1,34 @@
+{
+  "summary": "Frontend-only E2E test of Palco Logística (Expo web, 390x844 + 1280x800). All 12 requested flows PASS: admin login, wrong-password error, 'Nova empresa' signup -> dashboard, logout, Google button renders, Estoque add equipment (light, qty 2) + category chips + search, Agenda calendar + next month, event creation (team, load responsible, items) -> event detail, overlapping 2nd event -> conflict banner on both events + red dot on calendar + dashboard stat-conflicts=2, event notes persist after reload, checklist out (check/note/damage/finalize via confirm modal), maintenance list shows damaged item and resolve moves it to Concluídas, Equipe add member shows 'Convite pendente', chat send, Painel do Galpão (event chip, Retorno type, item toggle, progress updates and persists), collaborator has no FABs/edit/delete/team-admin controls and read-only checklist. Bonus: '1º acesso' invite activation with the newly added member works. Only small UI issues found.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Dashboard 'Minhas escalas' / 'Próximos eventos' sections (mobile)", "issue": "On narrow screens the two sections are in a column, but each uses flex:1 inside the ScrollView, so they get equal heights. When 'Minhas escalas' is empty and 'Próximos eventos' has items, a large empty gap (~100px) appears under 'Você não está escalado...'. Seen when logged in as colab@palco.com. Fix: only apply flex:1 when wide (e.g. style={{ flex: wide ? 1 : undefined, gap: 8 }}). Reference: /app/frontend/app/(tabs)/index.tsx:92,96", "testID": "my-event-*", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Equipe (admin)", "issues": ["The role chip row for each member scrolls sideways and the delete button (remove-member-*) is cut off at the right edge at 390px, so it is hard to find. Consider wrapping the chips or putting delete in the header row of the card."]},
+      {"screen": "Event detail / Checklist header", "issues": ["Long event names get cut off with '…' in the header (e.g. 'TEST Show Ban…') because of the edit/delete icons. Acceptable, but subtitle or wrapping could help."]},
+      {"screen": "Chat (web)", "issues": ["Pressing Enter in chat-input adds a new line instead of sending. This is expected for a multiline input on mobile; only the send button sends."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/backend_test.py (not re-run, backend out of scope)"],
+  "action_items": [
+    "LOW: Fix the empty gap on the mobile dashboard in (tabs)/index.tsx: make flex:1 on the two section columns apply only when wide.",
+    "LOW: Make the delete-member button easier to find on the Equipe screen (it is cut off in the role chip row that scrolls sideways)."
+  ],
+  "critical_code_review_comments": [
+    "No deprecated Expo packages found (no expo-av, expo-barcode-scanner or expo-background-fetch). The app uses react-native-safe-area-context insets, not the deprecated SafeAreaView.",
+    "The frontend env key is EXPO_PUBLIC_BACKEND_URL (not EXPO_BACKEND_URL as the review request says).",
+    "The event form item-plus allows quantities above stock (max 9999). This is intentional so conflicts can be detected, and it is surfaced correctly as a conflict.",
+    "One console error on cold load: a 401 from the auth check when there is no token. Expected and harmless.",
+    "Role gating is consistent: canEdit controls the FABs, event edit/delete and maintenance resolve; isAdmin controls the team add form and role chips; checklist/panel editing uses the backend can_edit flag."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (not in scope)", "frontend": "100% of requested flows (12/12); 1 low-priority layout bug"},
+  "seed_data_creation": "Created and then deleted via API: 2 TEST events and the TEST Moving Head Beam equipment. Left in place: company 'TEST Co <ts>' with user test_<ts>@ex.com, member 'TEST Roadie' (test_roadie_1793045323@ex.com / roadie123, now activated) in Palco Som e Luz, chat messages 'TEST mensagem ...' and 'TEST colab msg' (that one probably not sent), and a resolved maintenance record (K2 'TEST tweeter queimado').",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Server clock is about 26/10/2026. Seed data: Caixa Line Array K2 (id f1893617d7ce4992ac6b0bf090b3cc65, qty 4, 1 in maintenance 'Falante rasgado'). Header back buttons from stacked screens stay in the DOM, so use '[data-testid=\"header-back-button\"]:visible'. The tab bar is hidden on stack screens (event detail), so go back before clicking tab-*. Category chip keys: all, audio, mic, mixer, light, led, cable, structure, power, case, other. Calendar day testID format: calendar-day-YYYY-MM-DD."
+}

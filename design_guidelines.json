@@ -1,0 +1,144 @@
+{
+  "app_name": "StageLog AV",
+  "personality": "7 Dark-First Utility DARK",
+  "personality_one_liner": "A high-contrast, tactical command center optimized for backstage environments, fast scanning, and live inventory tracking.",
+  "color": {
+    "surface": "#09090B",
+    "onSurface": "#FAFAFA",
+    "surfaceSecondary": "#18181B",
+    "onSurfaceSecondary": "#E4E4E7",
+    "surfaceTertiary": "#27272A",
+    "onSurfaceTertiary": "#D4D4D8",
+    "surfaceInverse": "#FAFAFA",
+    "onSurfaceInverse": "#09090B",
+    "brand": "#FF8A00",
+    "brandPrimary": "#FF8A00",
+    "onBrandPrimary": "#09090B",
+    "brandSecondary": "#F59E0B",
+    "onBrandSecondary": "#09090B",
+    "brandTertiary": "#432C10",
+    "onBrandTertiary": "#FFB259",
+    "success": "#22C55E",
+    "onSuccess": "#052E16",
+    "warning": "#EAB308",
+    "onWarning": "#422006",
+    "error": "#EF4444",
+    "onError": "#450A0A",
+    "info": "#3B82F6",
+    "onInfo": "#0B1120",
+    "border": "#27272A",
+    "borderStrong": "#3F3F46",
+    "divider": "#18181B",
+    "muted": "#A1A1AA",
+    "onBrand": "#09090B"
+  },
+  "typography": {
+    "displayFontFamily": "Barlow Condensed",
+    "textFontFamily": "DM Sans",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Dense and operational. Use sm/md for list items to maximize visible inventory. Whitespace is reserved for distinct groupings.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 4,
+    "md": 8,
+    "lg": 12,
+    "pill": 999
+  },
+  "shadow_tier": "0",
+  "navigation": "bottom_tabs",
+  "icon_set": "MaterialCommunityIcons",
+  "glassmorphism": {
+    "enabled": "false",
+    "do's": [
+      "Keep everything solid for maximum performance on large warehouse panels and low-end mobile scanners."
+    ],
+    "dont's": [
+      "No blur, no glass. Clarity and speed beat aesthetics here."
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "solid surfaceSecondary",
+      "android": "solid surfaceSecondary",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "screens": [
+    {
+      "name": "Warehouse Panel (Home/Dashboard)",
+      "purpose": "A live-updating, high-contrast dashboard showing today's events, active load-out checklists, and immediate equipment conflicts.",
+      "states": {
+        "loading": "Skeleton grids using surfaceTertiary pulses.",
+        "empty": "Subtle warehouse cases image with 'Nenhuma carga pendente hoje' (No pending loads today).",
+        "error": "Red banner at top, manual reload button."
+      },
+      "layout": "Use a segmented layout. Top section: Critical alerts (conflicts, missing gear). Main body: Active checklists (Load Out/Return) with quick-tap status indicators. For PC/Mac layout, utilize a multi-column grid to show Agenda and Checklists side-by-side."
+    },
+    {
+      "name": "Equipment Inventory",
+      "purpose": "Searchable database of all AV gear with category filters and maintenance status.",
+      "states": {
+        "loading": "List skeletons.",
+        "empty": "No equipment found for the selected category filter.",
+        "error": "Failed to fetch inventory."
+      },
+      "layout": "Sticky category filter pills at the top (Audio, Light, LED, Cables). List rows must be dense: MaterialCommunityIcon on the left, equipment name, and a hard right-aligned status badge (Green = Available, Red = Conflict, Yellow = Maintenance)."
+    },
+    {
+      "name": "Load Checklist (Saída/Retorno)",
+      "purpose": "Fast-action checklist for warehouse staff to mark items as loaded, missing, or damaged.",
+      "states": {
+        "loading": "Loading checklist items.",
+        "empty": "All items checked.",
+        "error": "Sync error."
+      },
+      "layout": "Sticky primary CTA at the bottom ('Finalizar Carga'). List rows have large touch targets for checking off items. Swipe-right to mark as loaded, swipe-left to log damage (sends to Maintenance tab)."
+    }
+  ],
+  "images": {
+    "login_hero": {
+      "url": "https://images.unsplash.com/photo-1713816821469-6af8114275c5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzl8MHwxfHNlYXJjaHwyfHxzdGFnZSUyMGxpZ2h0aW5nJTIwY29uY2VydCUyMGJhY2tzdGFnZXxlbnwwfHx8fDE3OTMwNDM2NDB8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Dark concert stage lighting setup"
+    },
+    "empty_warehouse": {
+      "url": "https://images.unsplash.com/photo-1694198531770-82c2173383a5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzV8MHwxfHNlYXJjaHwyfHxmbGlnaHQlMjBjYXNlcyUyMGVxdWlwbWVudCUyMHdhcmVob3VzZXxlbnwwfHx8fDE3OTMwNDM2NDB8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Stack of black flight cases in a warehouse"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Strictly follow the '7 Dark-First Utility DARK' aesthetic. Avoid pure black backgrounds; use the provided #09090B surface and high-contrast orange/amber accents.",
+    "Do not use glassmorphism or blur effects. This app needs to feel tactile, fast, and operational, suitable for large warehouse screens and low-end mobile devices.",
+    "Use 'MaterialCommunityIcons' exclusively, as it has excellent specific icons for AV gear (e.g., speakers, lights, cables, truss).",
+    "In the Load Checklist, implement sticky CTAs at the bottom of the screen so users can submit the checklist without scrolling to the very end.",
+    "For the PC/Mac warehouse panel view (web), ensure the layout adapts to a multi-column dashboard, keeping critical conflicts and live checklists visible at a glance.",
+    "Apply the required gradient scrim (top-to-bottom transparent to surface) over the login_hero image to ensure text readability.",
+    "Use Barlow Condensed for all metrics, headers, and event titles to maximize screen real estate, pairing with DM Sans for readable body and list data."
+  ],
+  "haptics": {
+    "primary_button": "impactMedium",
+    "checklist_toggle": "selection",
+    "swipe_action_damage": "notificationWarning",
+    "swipe_action_loaded": "notificationSuccess",
+    "tab_change": "selection"
+  }
+}
