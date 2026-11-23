@@ -12,7 +12,7 @@ import { fmtDate } from "@/src/hooks";
 import { Badge, Btn, CatIcon, ConfirmModal, Field, Header, Icon, useCommon } from "@/src/ui";
 import { useTheme } from "@/src/theme";
 
-const EMPTY = { name: "", category: "audio", quantity: "1", brand: "", model: "", serial: "", location: "", notes: "", photo_path: null as string | null };
+const EMPTY = { is_case: false, case_items: [] as { equipment_id: string; quantity: number }[], name: "", category: "audio", quantity: "1", brand: "", model: "", serial: "", location: "", notes: "", photo_path: null as string | null };
 
 export default function EquipmentForm() {
   const c = useCommon();
@@ -22,6 +22,10 @@ export default function EquipmentForm() {
   const { canEdit } = useAuth();
   const [f, setF] = useState(EMPTY);
   const [detail, setDetail] = useState<any>(null);
+  const [catalog, setCatalog] = useState<any[]>([]);
+  const [showCasePicker, setShowCasePicker] = useState(false);
+  useEffect(() => { api<any[]>("/equipment").then(setCatalog).catch(() => {}); }, []);
+  const updateCaseItem = (equipment_id: string, quantity: number) => setF((prev) => ({ ...prev, case_items: quantity <= 0 ? prev.case_items.filter((x) => x.equipment_id !== equipment_id) : prev.case_items.some((x) => x.equipment_id === equipment_id) ? prev.case_items.map((x) => x.equipment_id === equipment_id ? { ...x, quantity } : x) : [...prev.case_items, { equipment_id, quantity }] }));
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -33,7 +37,7 @@ export default function EquipmentForm() {
     if (!id) return;
     api(`/equipment/${id}`).then((d) => {
       setDetail(d);
-      setF({ ...EMPTY, ...d, quantity: String(d.quantity) });
+      setF({ ...EMPTY, ...d, is_case: Boolean(d.is_case), case_items: d.case_items ?? [], quantity: String(d.quantity) });
     });
   }, [id]);
 
@@ -52,7 +56,7 @@ export default function EquipmentForm() {
     if (!f.name.trim()) return setErr("Informe o nome do equipamento");
     setBusy(true);
     try {
-      const body = { ...f, quantity: Math.max(1, parseInt(f.quantity) || 1) };
+      const body = { ...f, case_items: f.is_case ? f.case_items : [], quantity: Math.max(1, parseInt(f.quantity) || 1) };
       await api(id ? `/equipment/${id}` : "/equipment", id ? "PUT" : "POST", body);
       router.back();
     } catch (e: any) { setErr(e.message); } finally { setBusy(false); }
@@ -96,6 +100,38 @@ export default function EquipmentForm() {
             );
           })}
         </ScrollView>
+        <Pressable testID="equipment-is-case-toggle" disabled={ro} onPress={() => setF((prev) => ({ ...prev, is_case: !prev.is_case, case_items: !prev.is_case ? prev.case_items : [] }))} style={[c.card, c.row, { justifyContent: "space-between" }]}>
+          <View style={{ flex: 1 }}><Text style={c.strong}>Este equipamento é um case</Text><Text style={c.muted}>Organize equipamentos dentro de um case</Text></View>
+          <Text style={c.strong}>{f.is_case ? "☑ Sim" : "☐ Não"}</Text>
+        </Pressable>
+        {f.is_case && (
+          <View style={[c.card, { gap: 10 }]}>
+            <Text style={c.h2}>Equipamentos dentro do case</Text>
+            <Text style={c.muted}>A quantidade indicada é por case. O estoque disponível será validado ao salvar.</Text>
+            {f.case_items.map((item) => {
+              const eq = catalog.find((e) => e.id === item.equipment_id);
+              return (
+                <View key={item.equipment_id} style={[c.row, { justifyContent: "space-between", gap: 8 }]}>
+                  <Text style={[c.text, { flex: 1 }]} numberOfLines={2}>{eq?.name ?? "Equipamento não encontrado"}</Text>
+                  {!ro && <Pressable onPress={() => updateCaseItem(item.equipment_id, item.quantity - 1)} style={{ padding: 8 }}><Text style={c.strong}>−</Text></Pressable>}
+                  <Text style={c.strong}>{item.quantity}</Text>
+                  {!ro && <Pressable onPress={() => updateCaseItem(item.equipment_id, item.quantity + 1)} style={{ padding: 8 }}><Text style={c.strong}>+</Text></Pressable>}
+                  {!ro && <Pressable onPress={() => updateCaseItem(item.equipment_id, 0)} style={{ padding: 8 }}><Text style={{ color: colors.error }}>Remover</Text></Pressable>}
+                </View>
+              );
+            })}
+            {!ro && <Btn testID="case-add-item-button" title={showCasePicker ? "Fechar lista" : "Adicionar equipamento"} icon="plus" variant="secondary" onPress={() => setShowCasePicker(!showCasePicker)} />}
+            {showCasePicker && !ro && (
+              <View style={{ gap: 6 }}>
+                {catalog.filter((e) => !e.is_case && e.id !== id && !f.case_items.some((x) => x.equipment_id === e.id)).map((e) => (
+                  <Pressable key={e.id} testID={`case-pick-${e.id}`} onPress={() => { updateCaseItem(e.id, 1); setShowCasePicker(false); }} style={[c.row, { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.surfaceTertiary }]}>
+                    <Text style={[c.text, { flex: 1 }]}>{e.name}</Text><Text style={c.muted}>Estoque: {e.quantity}</Text><Icon name="plus" color={colors.brandPrimary} />
+                  </Pressable>
+                ))}
+              </View>
+            )}
+          </View>
+        )}
         <Field testID="equipment-name-input" editable={!ro} label="Nome" value={f.name} onChangeText={set("name")} placeholder="Ex: Caixa line array L-Acoustics K2" />
         <View style={[c.row, { alignItems: "flex-start" }]}>
           <View style={{ flex: 1 }}><Field testID="equipment-quantity-input" editable={!ro} label="Quantidade" value={f.quantity} onChangeText={set("quantity")} keyboardType="number-pad" /></View>
