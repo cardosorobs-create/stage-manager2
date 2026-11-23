@@ -20,10 +20,11 @@ export default function Equipment() {
   const { data, loading, reload } = useFetch<any[]>("/equipment");
   const [cat, setCat] = useState<string | null>(null);
   const [q, setQ] = useState("");
+  const [casesOnly, setCasesOnly] = useState(false);
 
   const list = useMemo(
-    () => (data ?? []).filter((e) => (!cat || e.category === cat) && (!q || `${e.name} ${e.brand} ${e.model}`.toLowerCase().includes(q.toLowerCase()))),
-    [data, cat, q],
+    () => (data ?? []).filter((e) => (!casesOnly || e.is_case) && (!cat || e.category === cat) && (!q || `${e.name} ${e.brand} ${e.model}`.toLowerCase().includes(q.toLowerCase()))),
+    [data, cat, q, casesOnly],
   );
 
   return (
@@ -35,6 +36,7 @@ export default function Equipment() {
           <TextInput testID="equipment-search-input" value={q} onChangeText={setQ} placeholder="Buscar equipamento" placeholderTextColor={colors.muted} style={{ flex: 1, color: colors.onSurface, fontSize: 15 }} />
         </View>
       </View>
+      <Pressable testID="filter-cases" onPress={() => setCasesOnly(!casesOnly)} style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 4 }}><Text style={{ color: casesOnly ? colors.brandPrimary : colors.onSurface }}>{casesOnly ? "☑ Somente cases" : "☐ Somente cases"}</Text></Pressable>
       <View style={{ height: 56 }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, alignItems: "center" }}>
           {[{ key: null, label: "Todos", icon: "view-grid" }, ...CATEGORIES].map((k) => {
@@ -63,7 +65,7 @@ export default function Equipment() {
                 {item.photo_path ? <Image source={fileUrl(item.photo_path)} style={{ width: 44, height: 44, borderRadius: 8 }} contentFit="cover" /> : <CatIcon category={item.category} size={44} />}
                 <View style={{ flex: 1 }}>
                   <Text style={c.strong} numberOfLines={1}>{item.name}</Text>
-                  <Text style={c.muted} numberOfLines={1}>{[item.brand, item.model].filter(Boolean).join(" • ") || "—"}</Text>
+                  <Text style={c.muted} numberOfLines={1}>{item.is_case ? `CASE • ${(item.case_items ?? []).length} tipos de equipamento` : ([item.brand, item.model].filter(Boolean).join(" • ") || "—")}</Text>
                 </View>
                 <View style={{ alignItems: "flex-end", gap: 4 }}>
                   <Text style={c.strong}>{avail}/{item.quantity}</Text>
